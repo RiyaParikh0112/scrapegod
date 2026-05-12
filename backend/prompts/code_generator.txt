@@ -1,0 +1,133 @@
+Write a complete, production-quality Python web scraper that conforms to the
+MANDATORY CONTRACT (scrape, scrape_many, main) from the system prompt.
+
+TARGET: {target_domain}
+METHOD: {method}
+FALLBACK METHOD: {fallback_method}
+SCRAPER MODE: {scraper_mode}  (one_shot | live | scheduled)
+
+ENDPOINTS TO SCRAPE:
+{endpoints}
+
+AUTHENTICATION:
+  Type: {auth_type}
+  Strategy: {auth_strategy}
+  Required Headers: {required_headers}
+  Required Cookies: {required_cookies}
+
+PAGINATION:
+  Type: {pagination_type}
+  Strategy: {pagination_strategy}
+  Max Pages: {max_pages}
+
+ANTI-DETECTION:
+  Level: {anti_detection}
+  Random Delays: {use_random_delays} (min={min_delay}s, max={max_delay}s)
+
+OUTPUT:
+  Format: {output_format}
+  Fields to Extract: {fields_to_extract}
+
+RESPONSE FORMAT: {response_format}
+DATA STRUCTURE PREVIEW: {data_preview}
+
+REQUIRED PACKAGES: {packages}
+{rag_examples}
+
+USER NOTES:
+{user_notes}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+MANDATORY CODE REQUIREMENTS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. STRUCTURE: Complete, runnable Python script. Must have a `scrape()` function
+   that returns a dict or list of dicts. Must have a `main()` function.
+
+2. ERROR HANDLING:
+   - try/except around EVERY network call and every parse operation
+   - Never let a single failed item crash the whole run
+   - Log all errors with logging.error(), do not just print()
+
+3. RATE LIMITING:
+   - Random delay between requests: import random; time.sleep(random.uniform(min, max))
+   - For e-commerce sites: always delay between paginated calls
+
+4. RETRY LOGIC:
+   - Use tenacity: @retry(stop=stop_after_attempt(3), wait=wait_exponential(min=2, max=10))
+   - Import: from tenacity import retry, stop_after_attempt, wait_exponential
+
+5. LOGGING:
+   - Use logging module. NOT print() for status messages.
+   - Include: logging.basicConfig(level=logging.INFO, format='%(asctime)s | %(levelname)s | %(message)s')
+   - Log start, each page/item, and final count
+
+6. OUTPUT:
+   - Save results to BOTH JSON and CSV files
+   - Filename: domain_YYYYMMDD_HHMMSS.json / .csv  (use datetime.now().strftime)
+   - ALWAYS check if data is empty before writing CSV headers
+   - Include item count in final log
+
+7. CLI ARGUMENTS (always add these):
+   - --output: output filename prefix (default: domain name)
+   - --max-pages: max pages to scrape (default from strategy)
+   - --format: json | csv | both (default: both)
+   - --proxy: optional proxy URL (also read from PROXY_URL env var)
+
+8. PROXY SUPPORT:
+   - Read proxy from: os.environ.get('PROXY_URL', '')
+   - Pass to requests/curl_cffi via proxies={'http': proxy, 'https': proxy}
+
+9. BATCH-READY scrape() function:
+   - `scrape()` should accept an optional `url` parameter
+   - Default url comes from the captured endpoint
+   - This allows the batch runner to call scrape(url=custom_url) for each item
+
+10. DATA QUALITY:
+    - Strip whitespace from all extracted strings
+    - Handle None/null values gracefully (use .get() with defaults)
+    - For price fields: strip currency symbols, convert to float
+    - For rating fields: extract numeric value
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+MODE-SPECIFIC REQUIREMENTS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+IF scraper_mode == "live" OR user notes contain "[MODE: BUILD REUSABLE SCRAPER ENGINE]":
+- Make `scrape()` return a single dict snapshot of current state
+- main() should support --watch flag for continuous polling
+- main() should support --interval N for polling interval (default: 60s)
+- Include change detection: md5 hash of serialized result, only print/save if changed
+- Example main loop:
+    while True:
+        data = scrape()
+        current_hash = hashlib.md5(json.dumps(data, sort_keys=True).encode()).hexdigest()
+        if current_hash != last_hash:
+            logging.info("DATA CHANGED — saving snapshot")
+            save_results(data)
+            last_hash = current_hash
+        time.sleep(args.interval)
+
+IF scraper_mode == "one_shot" OR user notes contain "[MODE: QUICK ONE-TIME SCRAPE]":
+- scrape() collects ALL pages/items in one run
+- main() runs once, saves everything, exits
+- Include total items scraped in final log message
+
+IF the target is an e-commerce product page (Amazon, Flipkart, Meesho, etc.):
+- ALWAYS extract: title, price, mrp/original_price, discount_pct, rating,
+  review_count, availability/in_stock, images (list), seller_name
+- For Flipkart FSN: product URL format is https://www.flipkart.com/p/XXXXXXXX
+- For Amazon ASIN: product URL format is https://www.amazon.in/dp/XXXXXXXXXX
+- Make scrape(url=None) accept a URL override for batch mode
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CRITICAL RULES (NEVER VIOLATE):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- NEVER access list[0] without checking if list is empty first
+- NEVER use `data[0].keys()` for CSV fieldnames — check `if data:` first
+- NEVER set timeout < 30 seconds
+- If response is HTML, use lxml or parsel (NOT json.loads on HTML)
+- If response is JSON API, parse with json.loads() or response.json()
+- ALWAYS import: json, csv, logging, time, os, random, hashlib, datetime
+- ALWAYS import from tenacity for retry logic
+- Output ONLY the Python code. No markdown. No explanations outside the code.

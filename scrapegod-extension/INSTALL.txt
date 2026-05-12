@@ -1,0 +1,23 @@
+ScrapeGod — install guide
+━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Open Chrome and go to:  chrome://extensions/
+2. Turn ON "Developer mode" (top-right toggle).
+3. Click "Load unpacked".
+4. Select the folder this INSTALL.txt is in.
+5. Pin the ScrapeGod icon to your toolbar.
+
+That's it. Click the icon and the side panel opens.
+
+USING THE MARKETPLACE TAB (no setup needed):
+  - Open www.amazon.in / www.flipkart.com / www.myntra.com / www.zeptonow.com
+  - Sign in
+  - Click the ScrapeGod icon → MARKETPLACE tab
+  - Pick the site, paste your IDs (or upload a CSV), hit RUN
+  - CSV downloads when done
+
+THE CAPTURE TAB (advanced, requires backend):
+  - This tab analyzes a new site's network traffic to build a custom scraper.
+  - It needs the Python backend running on http://localhost:8000
+  - If you don't have the backend set up, ignore this tab — the Marketplace
+    tab already supports Amazon / Flipkart / Myntra / Zepto.

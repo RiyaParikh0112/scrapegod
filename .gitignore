@@ -1,0 +1,15 @@
+# Python backend
+backend/venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.pyc
+backend/.env
+backend/data/scrapers/
+backend/data/captures/
+
+# macOS
+.DS_Store
+
+# Source maps (optional — remove if you want them)
+dist/*.map
+dist/popup/*.map

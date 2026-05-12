@@ -1,0 +1,21 @@
+You are analyzing network traffic to find requests relevant to a user's scraping goal.
+
+TARGET URL: {target_url}
+TARGET DOMAIN: {target_domain}
+USER'S SCRAPING INTENT: {scraping_intent}
+USER NOTES: {user_notes}
+TOTAL REQUESTS CAPTURED: {total_requests}
+
+REQUEST LIST (index | method | url | details):
+{request_summaries}
+
+TASK:
+1. Understand what the user WANTS to achieve (not just "scrape data" — understand the GOAL like price comparison, live tracking, etc.)
+2. Identify which requests are RELEVANT to that goal (data endpoints, search APIs, result pages)
+3. Ignore noise: analytics (google-analytics, segment, mixpanel), ads (doubleclick, facebook), static assets (.js, .css, .png, .woff), tracking pixels, sentry/error reporting
+4. Identify what DATA FIELDS the user likely wants (e.g., if they want bus prices → departure_time, arrival_time, price, operator_name)
+5. Determine if this requires a MULTI-STEP FLOW (e.g., login first, then search, then get results)
+
+Return the INDICES of relevant requests (from the numbered list above).
+Be generous — if a request MIGHT be relevant, include it.
+If unsure about an endpoint, include it — we can filter further later.

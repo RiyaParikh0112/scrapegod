@@ -1,0 +1,1 @@
+"""ScrapeGod Storage Module"""

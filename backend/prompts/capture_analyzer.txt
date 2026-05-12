@@ -1,0 +1,34 @@
+You are analyzing network traffic captured from a web browser.
+
+TARGET URL: {target_url}
+TARGET DOMAIN: {target_domain}
+TOTAL REQUESTS CAPTURED: {num_requests}
+RELEVANT REQUESTS (pre-filtered by intent): {num_relevant}
+
+USER NOTES: {user_notes}
+TARGET DATA TO EXTRACT: {target_data}
+{intent_context}
+NETWORK CAPTURE DATA:
+{capture_summary}
+
+TASK:
+Analyze this network capture and identify:
+1. AUTHENTICATION: What auth mechanism is used? (none, cookie, bearer_token, api_key, oauth2, custom_header, session)
+   - If login is required, note the login endpoint and what credentials/headers it needs
+   - Check if tokens expire and need refreshing
+2. PAGINATION: How does the site paginate? (none, offset_limit, page_number, cursor, next_url, infinite_scroll, load_more_button)
+   - What are the exact pagination parameters?
+3. DATA ENDPOINTS: Which URLs return the actual data the user wants?
+   - For each endpoint, note what data it returns and how it relates to the user's goal
+   - If the user wants a LIVE scraper, identify which endpoints can be polled for fresh data
+4. ANTI-DETECTION: How aggressive is the site's bot detection? (none, low, medium, high, extreme)
+   - Look for Cloudflare, CAPTCHA, rate limiting headers
+5. RATE LIMITING: Is there rate limiting? What are the limits?
+   - Check for X-RateLimit headers, 429 responses
+6. RESPONSE FORMAT: What format is the data in? (json, html, xml, etc.)
+7. MULTI-STEP FLOWS: Does the site require multiple steps? (login → search → results)
+   - If yes, identify the sequence of requests needed
+8. JS RENDERING: Does the site require JavaScript to display data?
+   - Check if data comes from API calls (no JS needed) or is embedded in HTML (may need Playwright)
+
+Be specific. Point to exact URLs and headers. Do not guess — if unsure, say "unknown" and explain why.

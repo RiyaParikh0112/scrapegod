@@ -1,0 +1,31 @@
+You are debugging a Python web scraper that failed.
+
+ATTEMPT NUMBER: {attempt_number}
+
+ERROR TYPE: {error_type}
+ERROR MESSAGE:
+{error_message}
+
+FAILING CODE:
+```python
+{code}
+```
+
+ADDITIONAL CONTEXT:
+{context}
+
+TASK:
+1. Identify the root cause of the error
+2. Fix the code completely
+3. Explain what was wrong and what you changed
+4. Return the ENTIRE fixed code (not just the changed lines)
+
+Common issues to check:
+- Missing or incorrect headers
+- Wrong URL format
+- JSON parsing errors (check response is actually JSON)
+- Timeout issues (increase timeout)
+- SSL/TLS errors (try curl_cffi impersonation)
+- Rate limiting (add longer delays)
+- Authentication expired (re-check auth flow)
+- Selector/parsing errors (verify HTML structure)

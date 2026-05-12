@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScrapeGod</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+
+    <!-- ═══ Ambient Glow ═══ -->
+    <div class="glow-bar"></div>
+
+    <!-- ═══ Header ═══ -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L12 6M12 18L12 22M4.93 4.93L7.76 7.76M16.24 16.24L19.07 19.07M2 12H6M18 12H22M4.93 19.07L7.76 16.24M16.24 7.76L19.07 4.93" stroke="#76b900" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="4" fill="#76b900" opacity="0.9"/>
+            <circle cx="12" cy="12" r="2" fill="#0a0a0f"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>SCRAPE<span>GOD</span></h1>
+          <span class="version">v0.1.0 · local AI</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="status-pill" id="statusPill">
+          <div class="status-dot" id="statusDot"></div>
+          <span id="statusLabel">IDLE</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══ Tab Nav ═══ -->
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="capture" id="tabCapture">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9V3m-9 9a9 9 0 0 1 9-9"/></svg>
+        CAPTURE
+      </button>
+      <button class="tab-btn" data-tab="marketplace" id="tabMarketplace">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1-5h16l1 5"/><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
+        MARKETPLACE
+      </button>
+    </div>
+
+    <!-- ═══ Live Stats ═══ -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-value" id="statRequests">0</div>
+        <div class="stat-label">REQUESTS</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-value" id="statDuration">0s</div>
+        <div class="stat-label">DURATION</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-value" id="statStatus">—</div>
+        <div class="stat-label">PIPELINE</div>
+      </div>
+    </div>
+
+    <!-- ═══ Main Body ═══ -->
+    <div class="content" id="paneCapture">
+
+      <!-- Capture Controls -->
+      <div class="section">
+        <div class="section-title">
+          <span class="title-decorator"></span>
+          CAPTURE CONTROL
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary" id="btnStartCapture">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+            START CAPTURE
+          </button>
+          <button class="btn btn-danger" id="btnStopCapture" disabled>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+            STOP
+          </button>
+        </div>
+      </div>
+
+      <!-- Target Data -->
+      <div class="section">
+        <div class="section-title">
+          <span class="title-decorator"></span>
+          WHAT TO SCRAPE
+        </div>
+        <textarea
+          id="targetData"
+          class="input-field"
+          placeholder="e.g. title, price, MRP, rating, reviews, availability&#10;Leave blank → scrape EVERYTHING (all fields the page exposes)"
+          rows="3"
+        ></textarea>
+      </div>
+
+      <!-- Mode Selector -->
+      <div class="section">
+        <div class="section-title">
+          <span class="title-decorator"></span>
+          MODE
+        </div>
+        <div class="mode-selector">
+          <button class="mode-btn" data-mode="quick_json" id="modeQuickJson">
+            <div class="mode-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+            </div>
+            <div class="mode-info">
+              <span class="mode-name">QUICK DATA</span>
+              <span class="mode-desc">Scrape once → JSON</span>
+            </div>
+          </button>
+          <button class="mode-btn" data-mode="quick_csv" id="modeQuickCsv">
+            <div class="mode-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            </div>
+            <div class="mode-info">
+              <span class="mode-name">QUICK DATA</span>
+              <span class="mode-desc">Scrape once → CSV</span>
+            </div>
+          </button>
+          <button class="mode-btn active" data-mode="build_scraper" id="modeBuild">
+            <div class="mode-icon mode-icon-hero">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+            </div>
+            <div class="mode-info">
+              <span class="mode-name">BUILD SCRAPER</span>
+              <span class="mode-desc">Reusable live engine</span>
+            </div>
+          </button>
+          <button class="mode-btn" data-mode="batch_csv" id="modeBatchCsv">
+            <div class="mode-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><line x1="10" y1="9" x2="10" y2="9"/></svg>
+            </div>
+            <div class="mode-info">
+              <span class="mode-name">BATCH CSV</span>
+              <span class="mode-desc">Bulk ASIN/FSN scraping</span>
+            </div>
+          </button>
+          <button class="mode-btn" data-mode="live_scraper" id="modeLive">
+            <div class="mode-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="mode-info">
+              <span class="mode-name">LIVE SCRAPER</span>
+              <span class="mode-desc">Continuous monitoring</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Batch Settings (Hidden by default) -->
+      <div class="section" id="batchSettingsSection" style="display:none;">
+        <div class="section-title">
+          <span class="title-decorator"></span>
+          BATCH SETTINGS
+        </div>
+        <div class="settings-field">
+          <label>ID COLUMN NAME (in CSV)</label>
+          <input type="text" id="batchIdColumn" class="input-field input-small" placeholder="e.g. asin, fsn, id" value="id">
+        </div>
+        <div class="settings-field" style="margin-top: 6px;">
+          <label>URL TEMPLATE</label>
+          <input type="text" id="batchUrlTemplate" class="input-field input-small" placeholder="https://amazon.in/dp/{id}">
+        </div>
+      </div>
+
+      <!-- Live Settings (Hidden by default) -->
+      <div class="section" id="liveSettingsSection" style="display:none;">
+        <div class="section-title">
+          <span class="title-decorator"></span>
+          LIVE SETTINGS
+        </div>
+        <div class="settings-field">
+          <label>INTERVAL (seconds)</label>
+          <input type="number" id="liveInterval" class="input-field input-small" value="60" min="10">
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="section">
+        <div class="section-title">
+          <span class="title-decorator"></span>
+          NOTES
+          <span class="optional-badge">OPTIONAL</span>
+        </div>
+        <textarea
+          id="userNotes"
+          class="input-field"
+          placeholder="e.g. needs login, has infinite scroll, scrape every hour..."
+          rows="2"
+        ></textarea>
+      </div>
+
+      <!-- Generate Button -->
+      <button class="btn-hero" id="btnGenerate" disabled>
+        <span class="btn-hero-bg"></span>
+        <span class="btn-hero-content" id="btnGenerateContent">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+          BUILD SCRAPER
+        </span>
+      </button>
+
+      <!-- Result -->
+      <div class="result-panel" id="resultArea" style="display:none;">
+        <div class="result-bar">
+          <div class="result-title">
+            <span class="result-icon" id="resultIconEl">⚡</span>
+            <span id="resultTitleText">Pipeline Result</span>
+          </div>
+          <span class="tag" id="resultTag">SUCCESS</span>
+        </div>
+        <pre class="result-body" id="resultContent"></pre>
+
+        <!-- Actions -->
+        <div class="result-actions" id="resultActions" style="display:none;">
+          <div id="batchUploadSection" style="display:none; margin-bottom: 8px;">
+            <input type="file" id="batchCsvFile" accept=".csv" class="input-field input-small" style="padding: 4px;">
+          </div>
+          <button class="btn btn-primary btn-full" id="btnRunScraper">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+            RUN SCRAPER NOW
+          </button>
+          <button class="btn btn-primary btn-full" id="btnRunBatch" style="display:none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+            UPLOAD & START BATCH
+          </button>
+          <button class="btn btn-primary btn-full" id="btnRunLive" style="display:none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            START LIVE MONITORING
+          </button>
+          <button class="btn btn-outline btn-full" id="btnDownloadResults" style="display:none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            DOWNLOAD RESULTS
+          </button>
+        </div>
+      </div>
+
+      <!-- Run Output -->
+      <div class="result-panel" id="runResultArea" style="display:none;">
+        <div class="result-bar">
+          <div class="result-title">
+            <span class="result-icon" id="runResultIcon">🏃</span>
+            <span id="runResultTitle">Scraper Output</span>
+          </div>
+          <span class="tag" id="runResultTag">RUNNING</span>
+        </div>
+        <pre class="result-body" id="runResultContent"></pre>
+      </div>
+
+    </div>
+
+    <!-- ═══ Marketplace Tab — browser-injection flow ═══ -->
+    <div class="content" id="paneMarketplace" style="display:none;">
+
+      <div class="section">
+        <div class="section-title">
+          <span class="title-decorator"></span>
+          MARKETPLACE
+        </div>
+        <div class="settings-field">
+          <label>SITE</label>
+          <select id="mpSelect" class="input-field input-small">
+            <option value="">Loading…</option>
+          </select>
+        </div>
+        <div class="muted" id="mpHint" style="margin-top:6px;">
+          Open the marketplace tab and sign in first. Then come back here.
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <span class="title-decorator"></span>
+          <span id="mpIdsLabel">IDs</span>
+          <span class="optional-badge" style="margin-left:auto;">paste or upload CSV</span>
+        </div>
+        <textarea
+          id="mpIdsText"
+          class="input-field"
+          rows="5"
+          placeholder="One ID per line, or comma-separated.&#10;e.g. 40321928, 40321938, 40321944"
+        ></textarea>
+        <input type="file" id="mpCsvFile" accept=".csv,.txt" class="input-field input-small" style="padding:4px; margin-top:6px;">
+        <div class="muted" id="mpIdsCount" style="margin-top:6px;">0 IDs ready</div>
+      </div>
+
+      <button class="btn-hero" id="btnMpRun">
+        <span class="btn-hero-bg"></span>
+        <span class="btn-hero-content">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+          RUN ON THIS TAB
+        </span>
+      </button>
+      <button class="btn btn-outline btn-full" id="btnMpDebug" style="margin-top:6px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        DEBUG ONE — scrape just the first ID and show all extracted fields
+      </button>
+
+      <!-- Live log / progress -->
+      <div class="result-panel" id="mpResultArea" style="display:none;">
+        <div class="result-bar">
+          <div class="result-title">
+            <span class="result-icon" id="mpResultIcon">⚡</span>
+            <span id="mpResultTitle">Scraping…</span>
+          </div>
+          <span class="tag" id="mpResultTag">RUNNING</span>
+        </div>
+        <pre class="result-body" id="mpResultContent"></pre>
+        <button class="btn btn-outline btn-full" id="btnMpDownload" style="display:none; margin-top:6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          DOWNLOAD CSV
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ═══ Settings ═══ -->
+    <div class="settings-section">
+      <button class="settings-toggle-btn" id="settingsToggle">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+        <span class="chevron" id="settingsChevron">▸</span>
+      </button>
+      <div class="settings-body" id="settingsBody">
+        <div class="settings-field">
+          <label>BACKEND URL</label>
+          <input type="text" id="backendUrl" class="input-field input-small" value="http://localhost:8000/api/v1">
+        </div>
+        <button class="btn-sm" id="btnSaveSettings">Save</button>
+      </div>
+    </div>
+
+    <!-- ═══ Footer ═══ -->
+    <footer class="footer">
+      <div class="footer-left">
+        <span class="footer-brand">SCRAPEGOD</span>
+        <span class="footer-sep">·</span>
+        <span class="footer-detail">LOCAL-FIRST AI</span>
+      </div>
+      <div class="footer-right">
+        <span class="live-dot"></span>
+        OLLAMA
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="../../dist/popup/popup.js"></script>
+</body>
+</html>

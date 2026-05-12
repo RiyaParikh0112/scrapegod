@@ -1,0 +1,55 @@
+You are planning the optimal scraping strategy for a website.
+
+TARGET DOMAIN: {target_domain}
+AUTHENTICATION: {auth_type}
+PAGINATION: {pagination_type}
+ANTI-DETECTION LEVEL: {anti_detection_level}
+DATA ENDPOINTS: {num_data_endpoints}
+RESPONSE FORMAT: {response_format}
+HAS RATE LIMITING: {has_rate_limiting}
+
+USER'S INTENT:
+{intent_summary}
+
+DESIRED OUTPUT FORMAT: {output_format}
+SCRAPER MODE: {scraper_mode}
+SCHEDULE INTERVAL: {schedule_interval} seconds
+MULTI-STEP FLOW: {is_multi_step}
+FLOW STEPS: {flow_steps}
+
+DETAILED ANALYSIS:
+{analysis_summary}
+
+SIMILAR PAST SCRAPERS (RAG):
+{rag_context}
+
+TASK:
+Choose the best scraping strategy. Your options (in order of preference):
+1. direct_http — Simple HTTP requests (httpx). Use when: no JS rendering needed, low anti-detection.
+2. curl_cffi — TLS fingerprint spoofing. Use when: medium anti-detection, Cloudflare, etc.
+3. playwright — Full browser automation. Use when: heavy JS rendering, complex auth, high anti-detection.
+4. hybrid — Combination. Use when: different endpoints need different approaches.
+
+ALWAYS prefer the simplest approach that will work. Escalate only when necessary.
+
+For LIVE/CONTINUOUS scrapers:
+- The script must support --watch and --interval flags
+- Must handle stale sessions (token/cookie refresh)
+- Must deduplicate data on repeated runs
+- Must append to output rather than overwrite
+
+For MULTI-STEP flows (login → search → results):
+- Plan session management (cookie_jar, token_refresh, browser_session)
+- Specify which headers/tokens carry between steps
+- Consider token expiry and re-authentication
+
+Specify:
+- Primary scraping method
+- Fallback method (if primary might fail)
+- Required Python packages
+- Authentication handling approach
+- Pagination handling approach
+- Anti-detection settings (delays, user agent rotation, proxy needs)
+- Fields to extract from the response
+- Session management strategy (if multi-step)
+- Output format (csv, json, sqlite, or both_json_csv)
